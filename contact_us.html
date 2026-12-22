@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — Marist Boys Secondary School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ================================
+       1. DESIGN TOKENS (CSS VARIABLES)
+       ================================ */
+    :root {
+      --bg-white: #ffffff;
+      --bg-grey: #f3f4f6;
+      --surface: #ffffff;
+      --surface-hover: #f9fafb;
+      --border: #e5e7eb;
+      --text-dark: #111827;
+      --text-muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+
+      --radius: 14px;
+      --radius-sm: 8px;
+      --max-width: 1120px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Dark / Night Mode Variables (toggled via JS + persisted in localStorage) */
+    body.dark-mode {
+      --bg-white: #0f172a;
+      --bg-grey: #1e293b;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text-dark: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+    }
+
+    /*
+       2. RESET & BASE STYLES */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-white);
+      color: var(--text-dark);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ================================
+       3. PERSISTENT HEADER & NAVIGATION
+       ================================ */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+      transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition), backdrop-filter var(--transition);
+    }
+
+    .header.scrolled {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 231, 235, 0.75);
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+    }
+
+    body.dark-mode .header.scrolled {
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      transition: transform var(--transition);
+    }
+
+    .logo:hover {
+      transform: scale(1.04);
+    }
+
+    .nav-logo {
+      height: 42px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* Right-side Navigation Links */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      position: relative;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition), background-color var(--transition);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 4px;
+      height: 2.5px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent);
+      background-color: var(--bg-grey);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      transform: scaleX(1);
+    }
+
+    /* Circular Icon-Only Theme Toggle (40px x 40px) */
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--text-dark);
+      background-color: var(--bg-grey);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      cursor: pointer;
+      user-select: none;
+      margin-left: 0.5rem;
+      transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .theme-btn .icon-sun {
+      display: none;
+    }
+
+    body.dark-mode .theme-btn .icon-moon {
+      display: none;
+    }
+
+    body.dark-mode .theme-btn .icon-sun {
+      display: inline;
+    }
+
+    /* Mobile Menu Toggle */
+    #menu-toggle {
+      display: none;
+    }
+
+    .menu-btn {
+      display: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-dark);
+      user-select: none;
+      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-sm);
+      transition: background-color var(--transition);
+    }
+
+    .menu-btn:hover {
+      background-color: var(--bg-grey);
+    }
+
+    /* ================================
+       4. BUTTONS
+       ================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.5rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .btn-primary {
+      background: #4b5563;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(75, 85, 99, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: #374151;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(55, 65, 81, 0.3);
+    }
+
+    body.dark-mode .btn-primary {
+      background: #64748b;
+      color: #ffffff;
+    }
+
+    body.dark-mode .btn-primary:hover {
+      background: #475569;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text-dark);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ================================
+       5. PAGE HERO / TITLE
+       ================================ */
+    .page-hero {
+      position: relative;
+      background-color: var(--bg-grey);
+      /* Background image loaded from contact bg.jpg in the root folder */
+      background-image:
+        linear-gradient(rgba(243, 244, 246, 0.85), rgba(243, 244, 246, 0.90)),
+        url("contact bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-bottom: 1px solid var(--border);
+      padding: calc(76px + clamp(3rem, 6vw, 4.5rem)) 0 clamp(3rem, 6vw, 4.5rem);
+      text-align: center;
+    }
+
+    body.dark-mode .page-hero {
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.88)),
+        url("contact bg.jpg");
+    }
+
+    .page-hero h1 {
+      font-size: clamp(2.25rem, 5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-dark);
+      margin-bottom: 0.75rem;
+    }
+
+    .page-hero p {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 1.8vw, 1.12rem);
+      max-width: 620px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* ================================
+       6. SECTIONS & CONTACT CARDS
+       ================================ */
+    .section {
+      padding: clamp(3rem, 5vw, 4.5rem) 0;
+    }
+
+    .section-white {
+      background-color: var(--bg-white);
+    }
+
+    .section-grey {
+      background-color: var(--bg-grey);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.15rem 1.1rem;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    /* Immediate scroll-reveal animation (no delay) */
+    .card-reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition:
+        opacity 0.55s ease-out 0s,
+        transform 0.55s ease-out 0s,
+        border-color var(--transition),
+        box-shadow var(--transition);
+      transition-delay: 0s;
+      will-change: opacity, transform;
+    }
+
+    .card-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(29, 78, 216, 0.35);
+      box-shadow: 0 10px 20px rgba(17, 24, 39, 0.07);
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-grey);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .card p,
+    .card a.info-link {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      margin-bottom: 0.2rem;
+      word-break: break-word;
+    }
+
+    .card a.info-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* ================================
+       7. SOCIAL MEDIA SECTION
+       ================================ */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .social-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), color var(--transition);
+    }
+
+    .social-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(17, 24, 39, 0.07);
+    }
+
+    .social-card svg {
+      width: 28px;
+      height: 28px;
+      fill: currentColor;
+      flex-shrink: 0;
+      color: var(--text-dark);
+    }
+
+    .social-card-instagram svg,
+    .social-card-facebook svg,
+    .social-card-youtube svg {
+      color: var(--text-dark);
+    }
+
+    .social-card-text strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text-dark);
+    }
+
+    .social-card-text span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ================================
+       8. EMBEDDED GOOGLE MAP
+       ================================ */
+    .map-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+    }
+
+    .map-header {
+      padding: 1.25rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .map-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 420px;
+      border: 0;
+      display: block;
+    }
+
+    .back-home-wrap {
+      text-align: center;
+      margin-top: 2.5rem;
+    }
+
+    /* ================================
+       9. FOOTER
+       ================================ */
+    footer {
+      background-color: var(--bg-grey);
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* ================================
+       10. MOBILE RESPONSIVENESS
+       ================================ */
+    @media (max-width: 768px) {
+      .menu-btn {
+        display: block;
+        position: relative;
+        z-index: 120;
+      }
+
+      .logo span {
+        font-size: 0.95rem;
+      }
+
+      .nav-links {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: auto;
+        width: 50vw;
+        min-width: 210px;
+        height: 100vh;
+        height: 100dvh;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        background: var(--bg-white);
+        border-left: 1px solid var(--border);
+        padding: 5rem 1.25rem 2rem;
+        gap: 0.45rem;
+        display: flex;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(100%);
+        transition:
+          transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+          opacity 0.65s ease 0.18s,
+          visibility 0.8s ease 0.18s;
+        box-shadow: -8px 0 28px rgba(0, 0, 0, 0.14);
+        z-index: 110;
+        overflow-y: auto;
+      }
+
+      .nav-links a::after {
+        display: none;
+      }
+
+      #menu-toggle:checked ~ .nav-links {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+
+      .theme-btn {
+        margin-left: 0;
+        align-self: center;
+        margin-top: 0.5rem;
+      }
+
+      .map-frame {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Persistent Header / Navigation -->
+  <header class="header">
+    <div class="container nav">
+      <a href="index.html" class="logo" aria-label="Marist Boys Secondary School Home">
+        <img src="Marist logo.png" alt="Marist Boys Secondary School Logo" class="nav-logo" />
+      </a>
+
+      <!-- Pure-CSS Mobile Menu Toggle -->
+      <input type="checkbox" id="menu-toggle" />
+      <label for="menu-toggle" class="menu-btn" aria-label="Toggle Menu">&#9776;</label>
+
+      <!-- Navigation Links -->
+      <ul class="nav-links">
+        <li><a href="HOME.html">Home</a></li>
+        <li><a href="index.html#academic">Academic</a></li>
+        <li><a href="index.html#event">Events</a></li>
+        <li><a href="index.html#news">News</a></li>
+        <li><a href="https://www.champagnat.org" target="_blank" rel="noopener noreferrer">Marist Heritage</a></li>
+        <li><a href="#About us">About Us</a></li>
+        <li><a href="contact_us.html" class="active">Contact</a></li>
+        <li>
+          <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="Toggle Light and Dark Mode" title="Toggle Light and Dark Mode">
+            <span class="icon-moon" aria-hidden="true">&#127769;</span>
+            <span class="icon-sun" aria-hidden="true">&#9728;&#65039;</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- Page Hero / Title -->
+    <section class="page-hero">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>Parents, students, alumni, and visitors are warmly invited to reach out to Marist Boys Secondary School for admissions, inquiries, or campus visits.</p>
+        <a href="HOME.html" class="btn btn-outline">&larr; Back to Home</a>
+      </div>
+    </section>
+
+    <!-- Contact Information Cards -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <h2>School Contact Details</h2>
+          <p>Use any of the details below to connect with our administration office.</p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Postal Address -->
+          <article class="card card-reveal">
+            <div class="card-icon">&#128238;</div>
+            <h3>Postal Address</h3>
+            <p>Marist Boys Secondary School</p>
+            <p>P.O. Box 10554</p>
+            <p>Mwanza, Tanzania</p>
+          </article>
+
+          <!-- Phone Numbers -->
+          <article class="card card-reveal">
+            <div class="card-icon">&#128222;</div>
+            <h3>Phone Numbers</h3>
+            <a href="tel:+255767487819" class="info-link">Telephone: 0767 487 819</a>
+            <p style="font-size: 0.85rem; margin-top: 0.35rem;">Please verify that this number is still active before relying on it.</p>
+          </article>
+
+          <!-- Email Addresses -->
+          <article class="card card-reveal">
+            <div class="card-icon">&#9993;&#65039;</div>
+            <h3>Email Addresses</h3>
+            <a href="mailto:admissions@maristboys.ac.tz" class="info-link">admissions@maristboys.ac.tz</a>
+            <a href="mailto:info@maristboys.ac.tz" class="info-link">info@maristboys.ac.tz</a>
+          </article>
+
+          <!-- Office Hours -->
+          <article class="card">
+            <div class="card-icon">&#128338;</div>
+            <h3>Office Hours</h3>
+            <p>Monday – Friday</p>
+            <p>8:00 AM – 4:00 PM</p>
+            <p>Closed on Weekends &amp; Public Holidays</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Media Section -->
+    <section class="section section-grey">
+      <div class="container">
+        <div class="section-header">
+          <h2>Follow Us on Social Media</h2>
+          <p>Stay connected with school news, events, and student life.</p>
+        </div>
+
+        <div class="social-grid">
+          <!-- Instagram (Prominent) -->
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-card social-card-instagram" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.3-.1 1.7-.1 4.9-.1M12 0C8.7 0 8.3 0 7.1.1 5.8.1 4.9.3 4.1.6c-.8.3-1.5.7-2.2 1.4C1.2 2.7.8 3.4.5 4.2.2 5 .1 5.9 0 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.2 2.1.5 2.9.3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 2.9.5 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c1.3-.1 2.1-.2 2.9-.5.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.5-2.9.1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.2-2.1-.5-2.9-.3-.8-.7-1.5-1.4-2.2-.7-.7-1.4-1.1-2.2-1.4-.8-.3-1.7-.5-2.9-.5C15.7 0 15.3 0 12 0zm0 5.8c-3.4 0-6.2 2.8-6.2 6.2s2.8 6.2 6.2 6.2 6.2-2.8 6.2-6.2-2.8-6.2-6.2-6.2zm0 10.2c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm6.4-11.8c-.8 0-1.4.6-1.4 1.4s.6 1.4 1.4 1.4 1.4-.6 1.4-1.4-.6-1.4-1.4-1.4z"/>
+            </svg>
+            <div class="social-card-text">
+              <strong>Instagram</strong>
+              <span>@maristboys_school</span>
+            </div>
+          </a>
+
+          <!-- Facebook Placeholder -->
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-card social-card-facebook" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22.7 0H1.3C.6 0 0 .6 0 1.3v21.3c0 .8.6 1.4 1.3 1.4h11.5v-9.3H9.7v-3.6h3.1V8.4c0-3.1 1.9-4.8 4.7-4.8 1.3 0 2.5.1 2.8.1v3.2h-1.9c-1.5 0-1.8.7-1.8 1.8v2.3h3.6l-.5 3.6h-3.1V24h6.1c.7 0 1.3-.6 1.3-1.3V1.3C24 .6 23.4 0 22.7 0z"/>
+            </svg>
+            <div class="social-card-text">
+              <strong>Facebook</strong>
+              <span>Marist Boys Secondary</span>
+            </div>
+          </a>
+
+          <!-- YouTube Placeholder -->
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-card social-card-youtube" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M23.5 6.2c-.3-1-1-1.8-2-2.1C19.6 3.5 12 3.5 12 3.5s-7.6 0-9.5.6c-1 .3-1.7 1.1-2 2.1C0 8.1 0 12 0 12s0 3.9.5 5.8c.3 1 1 1.8 2 2.1 1.9.6 9.5.6 9.5.6s7.6 0 9.5-.6c1-.3 1.7-1.1 2-2.1.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+            </svg>
+            <div class="social-card-text">
+              <strong>YouTube</strong>
+              <span>School Events &amp; Media</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Embedded Google Map Section -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="map-wrapper">
+          <div class="map-header">
+            <h2>Our Location Map</h2>
+            <a href="https://www.google.com/maps/search/?api=1&query=Marist+Boys+Secondary+School+Tanzania" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Get Directions &nearr;
+            </a>
+          </div>
+          <iframe
+            class="map-frame"
+            src="https://maps.google.com/maps?q=Marist%20Boys%20Secondary%20School%20Tanzania&t=&z=14&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Marist Boys Secondary School Location Map">
+          </iframe>
+        </div>
+
+        <div class="back-home-wrap">
+          <a href="HOME.html" class="btn btn-outline">&larr; Back to Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="https://www.champagnat.org" target="_blank" rel="noopener noreferrer">Marist Heritage (champagnat.org)</a>
+      </div>
+      <p>&copy; 2026 Marist Boys Secondary School. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Theme Persistence Script -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'marist-theme-mode';
+      const toggleBtn = document.getElementById('theme-toggle-btn');
+
+      // Apply saved theme preference on page load
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEY);
+        if (savedTheme === 'dark') {
+          document.body.classList.add('dark-mode');
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+
+      // Toggle dark/light mode and save preference
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          const isDark = document.body.classList.toggle('dark-mode');
+          try {
+            localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light');
+          } catch (e) {
+            // Ignore storage errors
+          }
+        });
+      }
+    })();
+    // Immediate scroll-reveal for contact cards (0s delay)
+    (function () {
+      const revealCards = document.querySelectorAll('.card-reveal');
+      if (!('IntersectionObserver' in window)) {
+        revealCards.forEach(function (card) {
+          card.classList.add('visible');
+        });
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      revealCards.forEach(function (card) {
+        observer.observe(card);
+      });
+    })();
+
+    // Add frosted-glass background to header only when scrolled
+    (function () {
+      const header = document.querySelector('.header');
+      if (!header) return;
+
+      function updateHeader() {
+        if (window.scrollY > 40) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      }
+
+      window.addEventListener('scroll', updateHeader, { passive: true });
+      updateHeader();
+    })();
+
+    
+            const themeToggle = document.getElementById('theme-toggle');
+
+  // 1. When the page loads, apply the saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+        if (themeToggle) themeToggle.checked = true;
+           document.body.classList.add('dark-mode');
+  }
+
+  // 2. When the user clicks the toggle, save the choice
+  if (themeToggle) {
+    themeToggle.addEventListener('change', () => {
+      if (themeToggle.checked) {
+        localStorage.setItem('theme', 'dark');
+        document.body.classList.add('dark-mode');
+      } else {
+        localStorage.setItem('theme', 'light');
+        document.body.classList.remove('dark-mode');
+      }
+    });
+  }
+  </script>
+
+</body>
+</html>
