@@ -21,4 +21,4 @@ Official website for **Marist Boys Secondary School** (*Memento ascendere semper
 ## How to Run Locally
 1. Download or clone this repository:
    ```bash
-   git clone [https://github.com/clamydee-maker/MBSS.git](https://github.com/clamydee-maker/MBSS.git)
+   git clone https://github.com/clamydee-maker/MBSS.git
