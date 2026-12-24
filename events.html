@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events | Marist Boys Secondary School</title>
+  <!-- Load Inter font for clean, legible typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       Theme Variables (Light Mode Default)
+       ===================================================================== */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --border: #e2e8f0;
+      --header-scrolled: rgba(255, 255, 255, 0.88);
+      --hero-overlay-start: rgba(255, 255, 255, 0.82);
+      --hero-overlay-end: rgba(244, 246, 249, 0.88);
+      --hero-title: #0f172a;
+      --hero-subtitle: #334155;
+      --shadow-hover: 0 14px 28px rgba(15, 23, 42, 0.12);
+      --transition: 0.3s ease;
+    }
+
+    /* Dark Mode Variable Overrides */
+    body:has(#theme-toggle:checked),
+    body.dark-mode {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --border: #334155;
+      --header-scrolled: rgba(15, 23, 42, 0.88);
+      --hero-overlay-start: rgba(15, 23, 42, 0.68);
+      --hero-overlay-end: rgba(30, 58, 138, 0.72);
+      --hero-title: #ffffff;
+      --hero-subtitle: rgba(255, 255, 255, 0.9);
+      --shadow-hover: 0 14px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    /* =====================================================================
+       Base Reset & Typography
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    /* =====================================================================
+       Fixed Header & Frosted Glass Transition
+       ===================================================================== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 0.9rem 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background-color var(--transition),
+                  backdrop-filter var(--transition),
+                  box-shadow var(--transition),
+                  border-color var(--transition),
+                  padding var(--transition);
+    }
+
+    header.scrolled {
+      padding: 0.7rem 6%;
+      background-color: var(--header-scrolled);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo img {
+      height: 42px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    nav a {
+      position: relative;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.92rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      border-bottom: none;
+      transition: color var(--transition), background-color var(--transition);
+    }
+
+    /* Desktop/Tablet (PC) left-to-right underline matching the link's text color */
+    @media (min-width: 769px) {
+      nav a::after {
+        content: "";
+        position: absolute;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.2rem;
+        height: 2px;
+        background-color: currentColor;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.3s ease;
+        pointer-events: none;
+      }
+
+      nav a:hover::after,
+      nav a.active::after {
+        transform: scaleX(1);
+      }
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    nav a.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    body:has(#theme-toggle:checked) nav a,
+    body.dark-mode nav a {
+      color: #f1f5f9;
+    }
+
+    body:has(#theme-toggle:checked) nav a:hover,
+    body.dark-mode nav a:hover,
+    body:has(#theme-toggle:checked) nav a.active,
+    body.dark-mode nav a.active {
+      color: #1e3a8a;
+      background-color: rgba(30, 58, 138, 0.22);
+    }
+
+    /* Hidden Checkbox for CSS-aware Theme Toggle */
+    #theme-toggle {
+      display: none;
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      margin-left: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      line-height: 1;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Hamburger Menu Toggle Button (Hidden on PC) */
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .menu-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       Page Hero Section
+       ===================================================================== */
+    .page-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 6rem 6% 4rem;
+      text-align: center;
+      background-image: linear-gradient(
+          var(--hero-overlay-start),
+          var(--hero-overlay-end)
+        ),
+        url('collage.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      transition: border-color var(--transition), background-image var(--transition);
+    }
+
+    .page-hero h1 {
+      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      color: var(--hero-title);
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      transition: color var(--transition);
+    }
+
+    .page-hero p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--hero-subtitle);
+      font-size: 1.1rem;
+      transition: color var(--transition);
+    }
+
+    /* =====================================================================
+       Events Grid & Cards
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1150px;
+      margin: 4rem auto;
+      padding: 0 6%;
+      flex: 1;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .event-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease,
+                  transform 0.8s ease,
+                  box-shadow var(--transition),
+                  background-color var(--transition),
+                  border-color var(--transition);
+    }
+
+    .event-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .event-card.visible:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent);
+    }
+
+    .event-body {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .event-body h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .event-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 0.9rem;
+    }
+
+    .event-body p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 1.35rem;
+      flex: 1;
+    }
+
+    .tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       Footer
+       ===================================================================== */
+    footer {
+      text-align: center;
+      padding: 2rem 6%;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 3rem;
+      transition: border-color var(--transition), color var(--transition);
+    }
+
+    /* =====================================================================
+       Mobile Responsiveness
+       ===================================================================== */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.85rem 5%;
+      }
+
+      .menu-toggle {
+        display: flex;
+        position: relative;
+        z-index: 1100;
+      }
+
+      nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 50vw;
+        max-width: 300px;
+        height: 100vh;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        padding: 5.5rem 1.25rem 2rem;
+        background-color: var(--surface);
+        border: none;
+        border-radius: 0;
+        box-shadow: -8px 0 30px rgba(0, 0, 0, 0.14);
+        opacity: 1;
+        transform: translateX(100%);
+        pointer-events: none;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+        z-index: 1050;
+      }
+
+      nav.open {
+        transform: translateX(0);
+        pointer-events: auto;
+      }
+
+      nav a {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+      }
+
+      nav a.active::after,
+      nav a.active:hover::after {
+        content: none;
+      }
+
+      .theme-btn {
+        margin-left: 0;
+        margin-top: 0.5rem;
+        text-align: center;
+        align-self: flex-start;
+        padding: 0.5rem 1rem;
+      }
+
+      .page-hero {
+        padding-top: 6.5rem;
+      }
+
+      .container {
+        margin: 2.5rem auto;
+      }
+    }
+
+    .event-card {
+  cursor: pointer;
+}
+
+.card-cta {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e3a8a;
+}
+
+body.dark .card-cta,
+[data-theme="dark"] .card-cta {
+  color: #93c5fd;
+}
+
+.mbss-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mbss-modal.open {
+  display: flex;
+}
+
+.mbss-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.mbss-box {
+  position: relative;
+  z-index: 1;
+  width: min(820px, 100%);
+  background: #111827;
+  color: #fff;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.mbss-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.mbss-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mbss-stage img {
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+}
+
+.mbss-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  border: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.mbss-nav.prev {
+  left: 10px;
+}
+
+.mbss-nav.next {
+  right: 10px;
+}
+
+#mbssCaption {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+  </style>
+</head>
+<body>
+  <!-- Hidden checkbox that drives CSS :has() dark mode -->
+  <input type="checkbox" id="theme-toggle" />
+
+  <!-- Fixed Navigation Header -->
+  <header id="site-header">
+    <a href="index.html" class="logo" aria-label="Home">
+      <img src="Marist logo.png" alt="School Logo" onerror="this.onerror=null;this.src='https://placehold.co/48x48/1e3a8a/ffffff?text=Logo';" />
+    </a>
+
+    <!-- Mobile Menu Button (Right Side) -->
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="site-nav">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <nav id="site-nav">
+      <a href="index.html">Home</a>
+      <a href="index.html">Academic</a>
+      <a href="events.html" class="active">Events</a>
+      <a href="index.html#news">News</a>
+      <a href="marist-heritage.html">Marist Heritage</a>
+      <a href="contact_us.html">Contact</a>
+      <label for="theme-toggle" class="theme-btn" id="theme-btn" aria-label="Toggle dark or light mode" title="Toggle theme">🌙</label>
+    </nav>
+  </header>
+
+  <!-- Centered Full-Page Hero -->
+  <section class="page-hero">
+
+    <h1>School Events</h1>
+    <p>Stay up to date with upcoming academic, sports, cultural, and community gatherings at Marist Boys Secondary School.</p>
+  </section>
+
+  <!-- Main Events Grid -->
+  <main class="container">
+    <div class="events-grid">
+      <!-- Card 0: Spiritual Life and Faith -->
+      
+    <article class="event-card" data-gallery="spiritual-life" tabindex="0" role="button" aria-label="View Spiritual Life and Faith photos">
+        
+        <div class="event-body">
+            <h2>Spiritual Life and Faith</h2>
+        <div class="event-meta">Location: School Chapel</div>
+            <p>Dedicated moments of prayer, liturgy, retreats, and spiritual formation nurturing faith, character...</p>
+            <span class="tag">Faith &amp; Spiritual</span>
+            <span class="card-cta">View Photos</span>
+         </div>
+    </article>
+
+<!-- Card 1 -->
+<article class="event-card" data-gallery="orientation" tabindex="0" role="button" aria-label="View Opening Day and Orientation photos">
+  <div class="event-body">
+    <h2>Opening Day &amp; Orientation</h2>
+    <div class="event-meta">Location: Main Assembly Hall</div>
+    <p>Welcome assembly for returning students and orientation session for all newly admitted Form One students.</p>
+    <span class="tag">Academic</span>
+    <span class="card-cta">View Photos</span>
+  </div>
+</article>
+
+<!-- Card 2 -->
+<article class="event-card" data-gallery="sports" tabindex="0" role="button" aria-label="View Sports and Entertainment photos">
+  <div class="event-body">
+    <h2>Sports and Entertainment</h2>
+    <div class="event-meta">Location: School Sports Ground</div>
+    <p>A full day of track and field competitions, football matches, music, and student entertainment.</p>
+    <span class="tag">Sports &amp; Entertainment</span>
+    <span class="card-cta">View Photos</span>
+  </div>
+</article>
+
+<!-- Card 3 -->
+<article class="event-card" data-gallery="science-fair" tabindex="0" role="button" aria-label="View Science and Innovation Fair photos">
+  <div class="event-body">
+    <h2>Science &amp; Innovation Fair</h2>
+    <div class="event-meta">Location: Science Laboratories</div>
+    <p>Students showcase creative projects in physics, chemistry, biology, and computer studies to judges.</p>
+    <span class="tag">Exhibition</span>
+    <span class="card-cta">View Photos</span>
+  </div>
+</article>
+
+<!-- Card 4: Graduation -->
+<article class="event-card" data-gallery="graduation" tabindex="0" role="button" aria-label="View Graduation Ceremonies photos">
+  <div class="event-body">
+    <h2>Graduation Ceremonies</h2>
+    <div class="event-meta">Location: Main Assembly Hall</div>
+    <p>Celebrating the academic achievements and milestones of our graduating Form Four students.</p>
+    <span class="tag">Graduation</span>
+    <span class="card-cta">View Photos</span>
+  </div>
+</article>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2026 Marist Boys Secondary School. All rights reserved.
+  </footer>
+
+<div id="eventGalleryModal" class="mbss-modal" aria-hidden="true">
+  <div class="mbss-backdrop" data-close></div>
+  <div class="mbss-box" role="dialog" aria-modal="true">
+    <button type="button" class="mbss-close" data-close aria-label="Close">&times;</button>
+    <h3 id="mbssTitle"></h3>
+    <div class="mbss-stage">
+      <button type="button" id="mbssPrev" class="mbss-nav prev" aria-label="Previous">&lsaquo;</button>
+      <img id="mbssImg" src="" alt="">
+      <button type="button" id="mbssNext" class="mbss-nav next" aria-label="Next">&rsaquo;</button>
+    </div>
+    <p id="mbssCaption"></p>
+  </div>
+</div> 
+
+  <script>
+    // Apply frosted-glass header effect after scrolling past 40px
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Smooth scroll-reveal animation for event cards
+    const eventCards = document.querySelectorAll('.event-card');
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          } else {
+            entry.target.classList.remove('visible');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      eventCards.forEach((card, index) => {
+        card.style.transitionDelay = `${index * 0.1}s`;
+        revealObserver.observe(card);
+      });
+    } else {
+      eventCards.forEach((card) => card.classList.add('visible'));
+    }
+
+    // Mobile hamburger menu toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const siteNav = document.getElementById('site-nav');
+
+    if (menuToggle && siteNav) {
+      menuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = siteNav.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+      });
+
+      // Close menu when tapping outside on mobile
+      document.addEventListener('click', (e) => {
+        if (!siteNav.contains(e.target) && !menuToggle.contains(e.target)) {
+          siteNav.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Close menu when clicking a navigation link
+      siteNav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          siteNav.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Dark / Light mode persistence using localStorage
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeBtn = document.getElementById('theme-btn');
+
+    function updateThemeIcon(isDark) {
+      if (themeBtn) {
+        themeBtn.textContent = isDark ? '☀️' : '🌙';
+      }
+    }
+
+    try {
+      const savedTheme = localStorage.getItem('theme') === 'dark';
+      if (savedTheme) {
+        if (themeToggle) themeToggle.checked = true;
+        document.body.classList.add('dark-mode');
+      }
+      updateThemeIcon(savedTheme);
+
+      if (themeToggle) {
+        themeToggle.addEventListener('change', () => {
+          const isDark = themeToggle.checked;
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          document.body.classList.toggle('dark-mode', isDark);
+          updateThemeIcon(isDark);
+        });
+      }
+    } catch (err) {
+      // Fallback if localStorage is restricted in preview environment
+      if (themeToggle) {
+        themeToggle.addEventListener('change', () => {
+          const isDark = themeToggle.checked;
+          document.body.classList.toggle('dark-mode', isDark);
+          updateThemeIcon(isDark);
+        });
+      }
+    }
+    const EVENT_GALLERIES = {
+  "spiritual-life": {
+    title: "Spiritual Life and Faith",
+    images: [
+      
+      { src: "faith3.webp", caption: "Hymths & fellowship" },
+      { src: "faith4.webp", caption: "Prayer & reflection" },
+      { src: "faith5.webp", caption: "Retreat moments" },
+      { src: "faith6.webp", caption: "Loreto Sisters and Marist Brothers" },
+      { src: "faith8.jpg", caption: "Prayer and Devotion" }
+    ]
+  },
+  "orientation": {
+    title: "Opening Day & Orientation",
+    images: [
+      { src: "The view.webp", caption: "Parent & welcome" },
+    ]
+  },
+  "sports": {
+    title: "Sports and Entertainment",
+    images: [
+      { src: "sport.webp", caption: "Sports day action" },
+      { src: "sport2.jpg", caption: "Field events" },
+      { src: "The pitch (1).webp", caption: "Match on the pitch" },
+      { src: "TITANS.webp", caption: "Team showcase" },
+    ]
+  },
+    "graduation": {
+    title: "Graduation Ceremonies",
+    images: [
+            { src: "graduates 2026.webp", caption: "Graduates 2026" },
+            { src: "Graduates2025 .png", caption: "Graduates 2025" },
+            { src: "Graduates2024.webp", caption: "Graduates 2024" },
+            { src: "Graduates  2023.webp", caption: "Graduates 2023" },
+            { src: "grad 2022.webp", caption: "Graduates 2022" },
+    ]
+  },
+  
+};
+const galleryModal = document.getElementById("eventGalleryModal");
+  const galleryTitle = document.getElementById("mbssTitle");
+  const galleryImg = document.getElementById("mbssImg");
+  const galleryCaption = document.getElementById("mbssCaption");
+  const galleryPrev = document.getElementById("mbssPrev");
+  const galleryNext = document.getElementById("mbssNext");
+
+  let activeGalleryKey = null;
+  let activePhotoIndex = 0;
+
+  function renderGalleryPhoto() {
+    const gallery = EVENT_GALLERIES[activeGalleryKey];
+    const photos = gallery?.images || [];
+    if (!galleryModal || !photos.length) return;
+
+    const current = photos[activePhotoIndex];
+    if (galleryTitle) galleryTitle.textContent = gallery.title || activeGalleryKey;
+    if (galleryImg) {
+      galleryImg.src = current.src;
+      galleryImg.alt = current.caption || gallery.title || "";
+    }
+    if (galleryCaption) galleryCaption.textContent = current.caption || "";
+  }
+
+  function openEventGallery(key) {
+    if (!galleryModal || !EVENT_GALLERIES[key]?.images?.length) return;
+    activeGalleryKey = key;
+    activePhotoIndex = 0;
+    renderGalleryPhoto();
+    galleryModal.classList.add("open");
+    galleryModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeEventGallery() {
+    if (!galleryModal) return;
+    galleryModal.classList.remove("open");
+    galleryModal.setAttribute("aria-hidden", "true");
+    if (galleryImg) galleryImg.src = "";
+  }
+
+  document.querySelectorAll("[data-gallery]").forEach((card) => {
+    card.addEventListener("click", () => openEventGallery(card.dataset.gallery));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEventGallery(card.dataset.gallery);
+      }
+    });
+  });
+
+  galleryPrev?.addEventListener("click", () => {
+    const photos = EVENT_GALLERIES[activeGalleryKey]?.images || [];
+    if (!photos.length) return;
+    activePhotoIndex = (activePhotoIndex - 1 + photos.length) % photos.length;
+    renderGalleryPhoto();
+  });
+
+  galleryNext?.addEventListener("click", () => {
+    const photos = EVENT_GALLERIES[activeGalleryKey]?.images || [];
+    if (!photos.length) return;
+    activePhotoIndex = (activePhotoIndex + 1) % photos.length;
+    renderGalleryPhoto();
+  });
+
+  galleryModal?.querySelectorAll("[data-close]").forEach((el) => {
+    el.addEventListener("click", closeEventGallery);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!galleryModal?.classList.contains("open")) return;
+    if (e.key === "Escape") closeEventGallery();
+    if (e.key === "ArrowLeft") galleryPrev?.click();
+    if (e.key === "ArrowRight") galleryNext?.click();
+  });
+  </script>
+        
+</body>
+</html>
